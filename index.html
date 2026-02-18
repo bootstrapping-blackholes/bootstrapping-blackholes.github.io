@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bootstrapping Black Holes | ANRF Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0a0a12;
+      --paper: #f4f0e8;
+      --gold: #c8962c;
+      --gold-light: #e8c06a;
+      --accent: #1a2a5e;
+      --accent-mid: #2d4a8a;
+      --rule: #1a2a5e22;
+      --text-body: #1a1a2e;
+      --text-muted: #5a5a7a;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--paper); color: var(--text-body); font-family: 'IBM Plex Sans', sans-serif; font-weight: 300; overflow-x: hidden; }
+
+    #starfield { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: 0.07; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(244,240,232,0.93); backdrop-filter: blur(12px); border-bottom: 1px solid var(--rule); display: flex; align-items: center; justify-content: space-between; padding: 0 3rem; height: 64px; }
+    .nav-brand { font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); font-weight: 500; }
+    .nav-brand span { color: var(--gold); }
+    nav ul { list-style: none; display: flex; gap: 2.5rem; }
+    nav ul a { text-decoration: none; font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); transition: color 0.2s; position: relative; }
+    nav ul a::after { content: ''; position: absolute; bottom: -3px; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.2s; }
+    nav ul a:hover { color: var(--accent); }
+    nav ul a:hover::after { width: 100%; }
+
+    #home { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 3rem; overflow: hidden; z-index: 1; }
+    .hero-bg-text { position: absolute; top: 50%; right: -2rem; transform: translateY(-50%); font-family: 'Playfair Display', serif; font-size: clamp(8rem,18vw,22rem); font-weight: 900; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgba(26,42,94,0.07); pointer-events: none; user-select: none; white-space: nowrap; }
+    .hero-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+    .hero-tag::before { content: ''; display: block; width: 40px; height: 1px; background: var(--gold); }
+    h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem,5.5vw,5.5rem); font-weight: 900; line-height: 1.05; color: var(--accent); max-width: 800px; margin-bottom: 1.5rem; }
+    h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub { font-size: 1.05rem; color: var(--text-muted); max-width: 580px; line-height: 1.75; margin-bottom: 2.5rem; }
+    .hero-pi-block { margin-bottom: 2.5rem; }
+    .hero-pi-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.6rem; }
+    .hero-pi-names { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+    .hero-pi-name { font-size: 0.95rem; color: var(--accent); font-weight: 500; }
+    .hero-pi-name small { font-weight: 300; color: var(--text-muted); font-size: 0.8rem; display: block; font-family: 'IBM Plex Mono', monospace; letter-spacing: 0.05em; }
+    .hero-meta { display: flex; gap: 3rem; flex-wrap: wrap; }
+    .hero-meta-item { display: flex; flex-direction: column; gap: 0.25rem; }
+    .hero-meta-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+    .hero-meta-value { font-size: 0.9rem; color: var(--accent); font-weight: 500; }
+    .hero-scroll { position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5rem; font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); }
+    .scroll-line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollAnim 1.8s ease-in-out infinite; }
+    @keyframes scrollAnim { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    section { position: relative; z-index: 1; }
+    .section-inner { max-width: 1100px; margin: 0 auto; padding: 5rem 3rem; }
+    .section-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 3.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); }
+    .section-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--gold); letter-spacing: 0.2em; }
+    h2 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem,3vw,3rem); font-weight: 700; color: var(--accent); line-height: 1.1; }
+
+    #about { background: var(--accent); color: var(--paper); }
+    #about h2 { color: var(--paper); }
+    #about .section-num { color: var(--gold-light); }
+    #about .section-header { border-color: rgba(255,255,255,0.1); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+    .about-text p { font-size: 1rem; line-height: 1.85; color: rgba(244,240,232,0.82); margin-bottom: 1.2rem; }
+    .subproject-card { padding: 1.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .subproject-card:last-child { border-bottom: none; }
+    .subproject-tag { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 0.4rem; }
+    .subproject-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--paper); margin-bottom: 0.5rem; }
+    .subproject-people { font-size: 0.82rem; color: rgba(244,240,232,0.55); font-family: 'IBM Plex Mono', monospace; }
+    .anrf-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.9rem; border: 1px solid rgba(200,150,44,0.4); font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-light); margin-top: 1.5rem; }
+
+    #team {}
+    .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 2px; }
+    .team-category { grid-column: 1/-1; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); padding: 2rem 0 1rem; border-top: 1px solid var(--rule); margin-top: 1rem; }
+    .team-category:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+    .team-card { background: white; padding: 2rem; border: 1px solid var(--rule); position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }
+    .team-card::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--gold); transform: scaleY(0); transform-origin: bottom; transition: transform 0.25s; }
+    .team-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(10,10,18,0.08); }
+    .team-card:hover::before { transform: scaleY(1); }
+    .team-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--accent); margin-bottom: 0.3rem; }
+    .team-role { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+    .team-affil { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .team-badge { display: inline-block; margin-top: 0.8rem; padding: 0.2rem 0.6rem; background: rgba(26,42,94,0.07); font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-mid); border-radius: 2px; }
+    .team-pubs { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px solid var(--rule); }
+    .team-pubs-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.5rem; }
+    .team-pub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 0.35rem; padding-left: 0.8rem; border-left: 2px solid var(--rule); }
+
+    #events { background: #f8f5ef; }
+    .events-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; }
+    .event-item { display: grid; grid-template-columns: 80px 1fr; gap: 1.5rem; padding: 1.5rem 0; border-bottom: 1px solid var(--rule); align-items: start; }
+    .event-item:last-child { border-bottom: none; }
+    .event-date { text-align: center; background: var(--accent); color: var(--paper); padding: 0.7rem 0.5rem; }
+    .event-date-day { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; line-height: 1; }
+    .event-date-month { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; }
+    .event-type { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+    .event-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--accent); margin-bottom: 0.3rem; }
+    .event-speaker { font-size: 0.82rem; color: var(--text-muted); }
+    .sidebar-card { background: white; padding: 2rem; border: 1px solid var(--rule); margin-bottom: 1.5rem; }
+    .sidebar-card h3 { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+    .sidebar-card ul { list-style: none; }
+    .sidebar-card li { padding: 0.5rem 0; border-bottom: 1px solid var(--rule); font-size: 0.85rem; color: var(--text-body); display: flex; align-items: center; gap: 0.7rem; }
+    .sidebar-card li:last-child { border-bottom: none; }
+    .li-dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+    #resources {}
+    .resources-tabs { display: flex; margin-bottom: 2.5rem; border-bottom: 1px solid var(--rule); }
+    .tab-btn { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 0.8rem 1.8rem; border: none; background: none; cursor: pointer; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.2s; }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--gold); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .ref-item { padding: 1.2rem 0; border-bottom: 1px solid var(--rule); display: grid; grid-template-columns: auto 1fr auto; gap: 1.2rem; align-items: start; }
+    .ref-item:last-child { border-bottom: none; }
+    .ref-num { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; color: var(--gold); padding-top: 0.2rem; min-width: 2rem; }
+    .ref-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--accent); margin-bottom: 0.25rem; font-weight: 400; font-style: italic; }
+    .ref-authors { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.15rem; }
+    .ref-journal { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--text-muted); }
+    .ref-link { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); text-decoration: none; padding: 0.3rem 0.8rem; border: 1px solid var(--gold); white-space: nowrap; transition: all 0.2s; }
+    .ref-link:hover { background: var(--gold); color: white; }
+    .code-item { background: white; border: 1px solid var(--rule); padding: 1.5rem 2rem; margin-bottom: 1rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; }
+    .code-name { font-family: 'IBM Plex Mono', monospace; font-size: 0.9rem; color: var(--accent); margin-bottom: 0.4rem; }
+    .code-desc { font-size: 0.82rem; color: var(--text-muted); }
+    .code-lang { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.25rem 0.6rem; background: rgba(26,42,94,0.07); color: var(--accent-mid); }
+
+    footer { background: var(--ink); color: rgba(244,240,232,0.5); position: relative; z-index: 1; }
+    .footer-inner { max-width: 1100px; margin: 0 auto; padding: 4rem 3rem; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 3rem; }
+    .footer-brand { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--paper); margin-bottom: 0.8rem; }
+    .footer-brand span { color: var(--gold); }
+    .footer-desc { font-size: 0.82rem; line-height: 1.7; }
+    .footer-col h4 { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+    .footer-col ul { list-style: none; }
+    .footer-col li { padding: 0.35rem 0; font-size: 0.82rem; }
+    .footer-col a { color: rgba(244,240,232,0.5); text-decoration: none; transition: color 0.2s; }
+    .footer-col a:hover { color: var(--gold); }
+    .footer-bottom { max-width: 1100px; margin: 0 auto; padding: 1.5rem 3rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: space-between; align-items: center; font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; }
+
+    .fade-up { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+    .fade-up:nth-child(2) { transition-delay: 0.08s; }
+    .fade-up:nth-child(3) { transition-delay: 0.16s; }
+    .fade-up:nth-child(4) { transition-delay: 0.24s; }
+    .fade-up:nth-child(5) { transition-delay: 0.32s; }
+    .fade-up:nth-child(6) { transition-delay: 0.40s; }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 1.5rem; }
+      nav ul { gap: 1.2rem; }
+      .section-inner { padding: 3.5rem 1.5rem; }
+      #home { padding: 0 1.5rem; }
+      .about-grid, .events-layout { grid-template-columns: 1fr; gap: 2.5rem; }
+      .footer-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .footer-bottom { flex-direction: column; gap: 0.8rem; }
+      .hero-bg-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<nav>
+  <div class="nav-brand">BBH–GS <span>/ ANRF</span></div>
+  <ul>
+    <li><a href="#home">Home</a></li>
+    <li><a href="#about">Project</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#resources">Resources</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg-text">∞</div>
+  <div class="hero-tag">ANRF Grant · 2025–2030 · Government of India</div>
+  <h1>Bootstrapping <em>Black Holes</em> in Gravitational Scattering</h1>
+  <p class="hero-sub">
+    A five-year research programme deploying the bootstrap philosophy — dispersion relations, conformal field theory, and random matrix theory — to decode quantum black hole physics and gravitational scattering at strong coupling.
+  </p>
+
+  <div class="hero-pi-block">
+    <div class="hero-pi-label">Principal Investigator</div>
+    <div class="hero-pi-names">
+      <div class="hero-pi-name">Prof. Aninda Sinha <small>IISc Bangalore</small></div>
+    </div>
+  </div>
+
+  <div class="hero-pi-block">
+    <div class="hero-pi-label">Co-Principal Investigators</div>
+    <div class="hero-pi-names">
+      <div class="hero-pi-name">Prof. Diptarka Das <small>IIT Kanpur</small></div>
+      <div class="hero-pi-name">Prof. Apratim Kaviraj <small>IIT Kanpur</small></div>
+    </div>
+  </div>
+
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Institutions</span>
+      <span class="hero-meta-value">IISc Bangalore · IIT Kanpur</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Duration</span>
+      <span class="hero-meta-value">2025 – 2030</span>
+    </div>
+    <div class="hero-meta-item">
+      <span class="hero-meta-label">Funding</span>
+      <span class="hero-meta-value">ANRF, Govt. of India</span>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>About the Project</h2>
+    </div>
+    <div class="about-grid">
+      <div class="about-text fade-up">
+        <p>
+          Black holes are among the most enigmatic objects in the universe — astrophysically observed through gravitational waves yet poorly understood as quantum states. At high energies, when two particles scatter with energy exceeding the Schwarzschild radius relative to impact parameter, black hole formation as intermediate states becomes inevitable. Understanding this <em>strong gravity regime</em> requires going far beyond perturbative quantum field theory.
+        </p>
+        <p>
+          This project applies the <em>bootstrap philosophy</em> — deriving rigorous constraints from first principles such as unitarity, crossing symmetry, and analyticity — to probe the quantum black hole S-matrix. We employ crossing symmetric dispersion relations (CSDRs), conformal field theory (CFT) bootstrap methods, and random matrix theory (RMT) to construct a unified, Lagrangian-agnostic framework for gravitational scattering.
+        </p>
+        <p>
+          A key goal is to connect the exponentially soft scattering amplitudes characteristic of black hole exchanges — scaling as exp[−S<sub>BH</sub>] where S<sub>BH</sub> is the black hole entropy — to the microscopic spectral statistics and OPE data of the underlying theory, expected to exhibit random matrix universality. The holographic dual perspective ties this to quantum chaos and thermalization in gauge theories.
+        </p>
+        <div class="anrf-badge">✦ Anusandhan National Research Foundation</div>
+      </div>
+      <div class="subprojects fade-up">
+        <div class="subproject-card">
+          <div class="subproject-tag">Subproject A</div>
+          <div class="subproject-title">Gravitational S-matrix Bootstrap & Dispersion Relations</div>
+          <div class="subproject-people">Sinha · Das · Kaviraj · et al.</div>
+        </div>
+        <div class="subproject-card">
+          <div class="subproject-tag">Subproject B</div>
+          <div class="subproject-title">Quantum Scattering in de Sitter–Schwarzschild Geometry</div>
+          <div class="subproject-people">Sinha · Das · et al.</div>
+        </div>
+        <div class="subproject-card">
+          <div class="subproject-tag">Subproject C</div>
+          <div class="subproject-title">RMT and Bootstrap in 1D CFTs</div>
+          <div class="subproject-people">Das · Kaviraj</div>
+        </div>
+        <div class="subproject-card">
+          <div class="subproject-tag">Subproject D</div>
+          <div class="subproject-title">Quantum Chaos, Thermalization & Black Hole Microstates</div>
+          <div class="subproject-people">Das · Sinha · et al.</div>
+        </div>
+        <div class="subproject-card">
+          <div class="subproject-tag">International</div>
+          <div class="subproject-title">Conformal Bootstrap, Holography & Dispersion Relations</div>
+          <div class="subproject-people">Bissi · Sinha · Kaviraj</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="section-inner">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>The Team</h2>
+    </div>
+    <div class="team-grid">
+
+      <div class="team-category">Principal Investigator</div>
+
+      <div class="team-card fade-up">
+        <div class="team-role">P.I. · Professor</div>
+        <div class="team-name">Prof. Aninda Sinha</div>
+        <div class="team-affil">Centre for High Energy Physics<br>Indian Institute of Science, Bangalore</div>
+        <span class="team-badge">IISc</span>
+        <div class="team-pubs">
+          <div class="team-pubs-label">Selected Publications</div>
+          <div class="team-pub">Bootstrapping string models with entanglement minimization and ML — <em>Phys. Rev. D</em> 111 (2025)</div>
+          <div class="team-pub">Field theory expansions of string theory amplitudes — <em>Phys. Rev. Lett.</em> 132 (2024)</div>
+          <div class="team-pub">Crossing symmetric dispersion relations for QFTs — <em>Phys. Rev. Lett.</em> 126 (2021)</div>
+        </div>
+      </div>
+
+      <div class="team-category">Co-Principal Investigators</div>
+
+      <div class="team-card fade-up">
+        <div class="team-role">Co-P.I. · Associate Professor</div>
+        <div class="team-name">Prof. Apratim Kaviraj</div>
+        <div class="team-affil">Department of Physics<br>Indian Institute of Technology Kanpur</div>
+        <span class="team-badge">IITK</span>
+        <div class="team-pubs">
+          <div class="team-pubs-label">Selected Publications</div>
+          <div class="team-pub">Comb channel lightcone bootstrap: triple-twist anomalous dimensions — <em>JHEP</em> 08 (2024)</div>
+          <div class="team-pub">Polyakov blocks for 1D CFT mixed-correlator bootstrap — <em>Phys. Rev. D</em> 109 (2024)</div>
+          <div class="team-pub">Crossing antisymmetric Polyakov blocks + dispersion relations — <em>JHEP</em> 01 (2022)</div>
+        </div>
+      </div>
+
+      <div class="team-card fade-up">
+        <div class="team-role">Co-P.I. · Associate Professor</div>
+        <div class="team-name">Prof. Diptarka Das</div>
+        <div class="team-affil">Department of Physics<br>Indian Institute of Technology Kanpur</div>
+        <span class="team-badge">IITK</span>
+        <div class="team-pubs">
+          <div class="team-pubs-label">Selected Publications</div>
+          <div class="team-pub">Chaotic and thermal aspects in highly excited string S-matrix — <em>JHEP</em> 08 (2024)</div>
+          <div class="team-pub">Exactly solvable Floquet dynamics for CFTs in d>2 — <em>JHEP</em> 09 (2024)</div>
+          <div class="team-pub">Numerical bootstrap in quantum mechanics — <em>Phys. Lett. B</em> 823 (2021)</div>
+        </div>
+      </div>
+
+      <div class="team-category">Collaborating Faculty</div>
+
+      <div class="team-card fade-up">
+        <div class="team-role">Ramanujan Fellow · Faculty</div>
+        <div class="team-name">Dr. Arnab Priya Saha</div>
+        <div class="team-affil">Centre for High Energy Physics<br>Indian Institute of Science, Bangalore</div>
+        <span class="team-badge">IISc · Ramanujan Fellow</span>
+      </div>
+
+      <div class="team-card fade-up">
+        <div class="team-role">Honorary Member · Professor</div>
+        <div class="team-name">Prof. Agnese Bissi</div>
+        <div class="team-affil">International Centre for Theoretical Physics (ICTP)<br>Trieste, Italy</div>
+        <span class="team-badge">ICTP · Italy</span>
+        <div class="team-pubs">
+          <div class="team-pubs-label">Selected Publications</div>
+          <div class="team-pub">Selected topics in analytic conformal bootstrap: A guided journey — <em>Phys. Rept.</em> 991 (2022) [with Sinha, Zhou]</div>
+        </div>
+      </div>
+
+      <div class="team-category">Postdoctoral Researchers &amp; Graduate Students</div>
+
+      <div class="team-card fade-up" style="opacity:0.6;border-style:dashed;">
+        <div class="team-role">Postdoc / PhD</div>
+        <div class="team-name">To be announced</div>
+        <div class="team-affil">Members will be listed here as the project team grows.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section id="events">
+  <div class="section-inner">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Talks &amp; Seminars</h2>
+    </div>
+    <div class="events-layout">
+      <div class="event-list">
+
+        <div class="event-item fade-up">
+          <div class="event-date">
+            <div class="event-date-day">TBA</div>
+            <div class="event-date-month">2025</div>
+          </div>
+          <div class="event-info">
+            <div class="event-type">Kickoff Meeting</div>
+            <div class="event-title">Project Launch &amp; Roadmap Discussion</div>
+            <div class="event-speaker">All PIs · IISc Bangalore / Virtual</div>
+          </div>
+        </div>
+
+        <div class="event-item fade-up">
+          <div class="event-date">
+            <div class="event-date-day">TBA</div>
+            <div class="event-date-month">2025</div>
+          </div>
+          <div class="event-info">
+            <div class="event-type">Seminar</div>
+            <div class="event-title">Dispersion Relations &amp; Gravitational S-matrix Bootstrap</div>
+            <div class="event-speaker">Speaker TBD</div>
+          </div>
+        </div>
+
+        <div class="event-item fade-up">
+          <div class="event-date">
+            <div class="event-date-day">TBA</div>
+            <div class="event-date-month">2025</div>
+          </div>
+          <div class="event-info">
+            <div class="event-type">Workshop</div>
+            <div class="event-title">Bootstrap Methods in Gravity &amp; CFT</div>
+            <div class="event-speaker">IIT Kanpur / Hybrid</div>
+          </div>
+        </div>
+
+        <p style="font-size:0.7rem;color:var(--text-muted);margin-top:1.5rem;font-family:'IBM Plex Mono',monospace;letter-spacing:0.05em;">
+          ↳ Upcoming events will appear here. Contact the PIs to be added to the mailing list.
+        </p>
+      </div>
+
+      <div>
+        <div class="sidebar-card fade-up">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><span class="li-dot"></span>Zoom meeting coordinates</li>
+            <li><span class="li-dot"></span>Shared calendar (Google Cal)</li>
+            <li><span class="li-dot"></span>Mailing list signup</li>
+            <li><span class="li-dot"></span>GitHub repository</li>
+            <li><span class="li-dot"></span>Internal discussion forum</li>
+          </ul>
+        </div>
+        <div class="sidebar-card fade-up">
+          <h3>Upcoming Deadlines</h3>
+          <ul>
+            <li><span class="li-dot"></span>Annual progress report · Dec 2025</li>
+            <li><span class="li-dot"></span>ANRF review meeting · TBA</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESOURCES -->
+<section id="resources">
+  <div class="section-inner">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>References &amp; Codes</h2>
+    </div>
+
+    <div class="resources-tabs">
+      <button class="tab-btn active" onclick="switchTab('refs',this)">Key References</button>
+      <button class="tab-btn" onclick="switchTab('code',this)">Codes &amp; Notebooks</button>
+    </div>
+
+    <div class="tab-content active" id="tab-refs">
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[1]</div>
+        <div class="ref-body">
+          <div class="ref-title">Field theory expansions of string theory amplitudes</div>
+          <div class="ref-authors">A.P. Saha, A. Sinha</div>
+          <div class="ref-journal">Phys. Rev. Lett. 132 (2024) · arXiv:2401.05733</div>
+        </div>
+        <a href="https://arxiv.org/abs/2401.05733" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[2]</div>
+        <div class="ref-body">
+          <div class="ref-title">Crossing symmetric dispersion relations for quantum field theories</div>
+          <div class="ref-authors">A. Sinha, A. Zahed</div>
+          <div class="ref-journal">Phys. Rev. Lett. 126 (2021) · arXiv:2012.04877</div>
+        </div>
+        <a href="https://arxiv.org/abs/2012.04877" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[3]</div>
+        <div class="ref-body">
+          <div class="ref-title">Chaotic and thermal aspects in the highly excited string S-matrix</div>
+          <div class="ref-authors">D. Das, S. Mandal, A. Sarkar</div>
+          <div class="ref-journal">JHEP 08 (2024) 200 · arXiv:2312.02266</div>
+        </div>
+        <a href="https://arxiv.org/abs/2312.02266" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[4]</div>
+        <div class="ref-body">
+          <div class="ref-title">Comb channel lightcone bootstrap: triple-twist anomalous dimensions</div>
+          <div class="ref-authors">Harris, Kaviraj, Mann, Quintavalle, Schomerus</div>
+          <div class="ref-journal">JHEP 08 (2024) 122</div>
+        </div>
+        <a href="https://arxiv.org/abs/2404.14925" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[5]</div>
+        <div class="ref-body">
+          <div class="ref-title">Selected topics in analytic conformal bootstrap: A guided journey</div>
+          <div class="ref-authors">A. Bissi, A. Sinha, X. Zhou</div>
+          <div class="ref-journal">Phys. Rept. 991 (2022) 1–89</div>
+        </div>
+        <a href="https://arxiv.org/abs/2202.08475" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <div class="ref-item fade-up">
+        <div class="ref-num">[6]</div>
+        <div class="ref-body">
+          <div class="ref-title">Crossing symmetric dispersion relations for Mellin amplitudes</div>
+          <div class="ref-authors">R. Gopakumar, A. Sinha, A. Zahed</div>
+          <div class="ref-journal">Phys. Rev. Lett. 126 (2021) · arXiv:2101.09067</div>
+        </div>
+        <a href="https://arxiv.org/abs/2101.09067" target="_blank" class="ref-link">arXiv →</a>
+      </div>
+
+      <p style="font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;margin-top:1.5rem;letter-spacing:0.05em;">
+        ↳ This list will grow as the project produces new results. Members can submit references via the shared doc.
+      </p>
+    </div>
+
+    <div class="tab-content" id="tab-code">
+      <div class="code-item fade-up">
+        <div>
+          <div class="code-name">bootstrap_amplitudes.py</div>
+          <div class="code-desc">Numerical implementation of crossing symmetry constraints for gravitational scattering amplitudes using SDPB.</div>
+        </div>
+        <span class="code-lang">Python</span>
+      </div>
+      <div class="code-item fade-up">
+        <div>
+          <div class="code-name">dS_Schwarzschild_QM.nb</div>
+          <div class="code-desc">Mathematica notebook for the Schrödinger equation in de Sitter–Schwarzschild background; exact and WKB solutions.</div>
+        </div>
+        <span class="code-lang">Mathematica</span>
+      </div>
+      <div class="code-item fade-up">
+        <div>
+          <div class="code-name">rmt_1dcft.jl</div>
+          <div class="code-desc">Julia code for random matrix level statistics in 1D CFT spectra; GUE/GOE comparisons and spectral form factor.</div>
+        </div>
+        <span class="code-lang">Julia</span>
+      </div>
+      <div class="code-item fade-up">
+        <div>
+          <div class="code-name">csdr_gravity.py</div>
+          <div class="code-desc">Crossing symmetric dispersion relation (CSDR) implementation for graviton scattering; Wilson coefficient bounds.</div>
+        </div>
+        <span class="code-lang">Python</span>
+      </div>
+      <p style="font-size:0.72rem;color:var(--text-muted);font-family:'IBM Plex Mono',monospace;margin-top:1.5rem;letter-spacing:0.05em;">
+        ↳ Codes will be hosted on the project GitHub repository. Contact a PI for access.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand">Bootstrapping <span>Black Holes</span></div>
+      <p class="footer-desc">
+        ANRF-funded five-year research programme (2025–2030) on the bootstrap approach to black hole physics and gravitational scattering. Joint project of IISc Bangalore and IIT Kanpur, with international collaboration at ICTP Italy.
+      </p>
+    </div>
+    <div class="footer-col">
+      <h4>Navigate</h4>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">Project</a></li>
+        <li><a href="#team">Team</a></li>
+        <li><a href="#events">Events</a></li>
+        <li><a href="#resources">Resources</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Institutions</h4>
+      <ul>
+        <li><a href="https://www.iisc.ac.in" target="_blank">IISc Bangalore</a></li>
+        <li><a href="https://www.iitk.ac.in" target="_blank">IIT Kanpur</a></li>
+        <li><a href="https://www.ictp.it" target="_blank">ICTP Italy</a></li>
+        <li><a href="https://anrf.gov.in" target="_blank">ANRF · Govt. of India</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025–2030 BBH–GS Research Group</span>
+    <span style="color:rgba(244,240,232,0.25);">Funded by ANRF, Govt. of India</span>
+  </div>
+</footer>
+
+<script>
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  const stars = Array.from({length:200}, () => ({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight, r: Math.random()*1.5+0.3, o: Math.random() }));
+  function drawStars() { ctx.clearRect(0,0,canvas.width,canvas.height); stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(26,42,94,${s.o})`; ctx.fill(); }); }
+  drawStars();
+  const observer = new IntersectionObserver(entries => { entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }); }, {threshold:0.12});
+  document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+</body>
+</html>
